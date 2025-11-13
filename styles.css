@@ -1,0 +1,679 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+:root {
+    --primary: #6a11cb;
+    --secondary: #2575fc;
+    --dark: #0f0c29;
+    --darker: #090718;
+    --light: #ffffff;
+    --accent: #ff2e63;
+    --success: #00b894;
+    --warning: #fdcb6e;
+    --grid-bg: rgba(255, 255, 255, 0.05);
+    --cell-border: #4a4a8a;
+    --fixed-cell: #ffd700;
+    --expert: #ff4757;
+    --border-unified: 2px solid var(--cell-border);
+    --border-radius: 12px;
+    
+    /* ألوان الحدود المتحركة */
+    --border-color-1: #6a11cb;
+    --border-color-2: #2575fc;
+    --border-color-3: #00b894;
+    --border-color-4: #ff2e63;
+}
+
+body {
+    background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 50%, #24243e 100%);
+    color: var(--light);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+}
+
+.stars {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 5s infinite;
+}
+
+@keyframes twinkle {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 550px;
+    z-index: 1;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 20px;
+    width: 100%;
+}
+
+h1 {
+    font-size: 2.5rem;
+    margin-bottom: 8px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 15px rgba(106, 17, 203, 0.5);
+    letter-spacing: 1px;
+}
+
+.subtitle {
+    font-size: 1rem;
+    color: #a0a0c0;
+    margin-bottom: 5px;
+}
+
+.game-info {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 15px;
+    background: rgba(20, 20, 40, 0.7);
+    padding: 12px 15px;
+    border-radius: var(--border-radius);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    border: var(--border-unified);
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.info-label {
+    font-size: 0.8rem;
+    color: #a0a0c0;
+    margin-bottom: 3px;
+}
+
+.info-value {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: var(--light);
+}
+
+.difficulty-selector {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.diff-btn {
+    background: rgba(20, 20, 40, 0.7);
+    border: var(--border-unified);
+    border-radius: 50px;
+    padding: 8px 16px;
+    color: var(--light);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.diff-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    box-shadow: 0 0 15px var(--primary);
+}
+
+.diff-btn.expert {
+    border-color: var(--expert);
+}
+
+.diff-btn.expert.active {
+    background: var(--expert);
+    border-color: var(--expert);
+    box-shadow: 0 0 15px var(--expert);
+}
+
+/* ========== نظام الشبكة الجديد - حدود موحدة 9×9 ========== */
+.game-board {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    grid-template-rows: repeat(9, 1fr);
+    width: 100%;
+    max-width: 450px;
+    aspect-ratio: 1/1;
+    border: var(--border-unified);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    margin-bottom: 15px;
+    background: var(--dark);
+    position: relative;
+    
+    /* تأثير الحدود المتحركة */
+    animation: borderGlow 4s ease-in-out infinite;
+}
+
+@keyframes borderGlow {
+    0%, 100% {
+        border-color: var(--border-color-1);
+        box-shadow: 0 0 20px var(--border-color-1);
+    }
+    25% {
+        border-color: var(--border-color-2);
+        box-shadow: 0 0 20px var(--border-color-2);
+    }
+    50% {
+        border-color: var(--border-color-3);
+        box-shadow: 0 0 20px var(--border-color-3);
+    }
+    75% {
+        border-color: var(--border-color-4);
+        box-shadow: 0 0 20px var(--border-color-4);
+    }
+}
+
+/* الخلايا الأساسية - حدود موحدة تماماً */
+.cell {
+    background: var(--dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    
+    /* حدود موحدة لجميع الخلايا */
+    border: var(--border-unified);
+    margin: -1px; /* للتأكد من أن الحدود تتداخل بشكل صحيح */
+}
+
+/* إزالة الحدود المزدوجة */
+.cell:nth-child(9n) {
+    border-right: var(--border-unified);
+}
+
+.cell:nth-child(n+73):nth-child(-n+81) {
+    border-bottom: var(--border-unified);
+}
+
+/* تأثيرات الخلايا */
+.cell:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: scale(1.05);
+    z-index: 2;
+    border-color: var(--secondary);
+    box-shadow: 0 0 15px var(--secondary);
+}
+
+.cell.selected {
+    background: linear-gradient(135deg, rgba(37, 117, 252, 0.4), rgba(106, 17, 203, 0.4));
+    border-color: var(--secondary);
+    box-shadow: 0 0 20px var(--secondary);
+    z-index: 3;
+}
+
+.cell.fixed {
+    color: var(--fixed-cell);
+    font-weight: bold;
+    background: rgba(255, 215, 0, 0.1);
+}
+
+.cell.error {
+    color: var(--accent);
+    background: rgba(255, 46, 99, 0.2);
+    animation: errorPulse 0.6s ease;
+    border-color: var(--accent);
+}
+
+@keyframes errorPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+}
+
+.cell.candidate {
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* نظام الألوان المتغير للحدود حسب الصعوبة */
+.game-board.difficulty-easy {
+    --border-color-1: #00b894;
+    --border-color-2: #00cec9;
+    --border-color-3: #81ecec;
+    --border-color-4: #55efc4;
+}
+
+.game-board.difficulty-medium {
+    --border-color-1: #fdcb6e;
+    --border-color-2: #ffeaa7;
+    --border-color-3: #fab1a0;
+    --border-color-4: #ff9ff3;
+}
+
+.game-board.difficulty-hard {
+    --border-color-1: #e17055;
+    --border-color-2: #ff7675;
+    --border-color-3: #fd79a8;
+    --border-color-4: #f368e0;
+}
+
+.game-board.difficulty-expert {
+    --border-color-1: #ff4757;
+    --border-color-2: #ff3838;
+    --border-color-3: #ff9ff3;
+    --border-color-4: #f368e0;
+    animation: borderGlowExpert 2s ease-in-out infinite;
+}
+
+@keyframes borderGlowExpert {
+    0%, 100% {
+        border-color: #ff4757;
+        box-shadow: 0 0 25px #ff4757;
+    }
+    25% {
+        border-color: #ff3838;
+        box-shadow: 0 0 30px #ff3838;
+    }
+    50% {
+        border-color: #ff9ff3;
+        box-shadow: 0 0 35px #ff9ff3;
+    }
+    75% {
+        border-color: #f368e0;
+        box-shadow: 0 0 30px #f368e0;
+    }
+}
+
+/* تأثير توهج إضافي للشبكة */
+.game-board::before {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    right: -3px;
+    bottom: -3px;
+    border-radius: calc(var(--border-radius) + 3px);
+    background: linear-gradient(
+        45deg,
+        var(--border-color-1),
+        var(--border-color-2),
+        var(--border-color-3),
+        var(--border-color-4),
+        var(--border-color-1)
+    );
+    z-index: -1;
+    opacity: 0.7;
+    animation: rotateGradient 3s linear infinite;
+}
+
+@keyframes rotateGradient {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* لوحة الأرقام */
+.number-pad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    width: 100%;
+    max-width: 400px;
+    margin-bottom: 15px;
+}
+
+.num-btn {
+    background: rgba(20, 20, 40, 0.8);
+    border: var(--border-unified);
+    border-radius: var(--border-radius);
+    padding: 14px 0;
+    color: var(--light);
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.num-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.num-btn:hover::before {
+    left: 100%;
+}
+
+.num-btn:hover {
+    background: var(--secondary);
+    border-color: var(--secondary);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(37, 117, 252, 0.5);
+}
+
+.num-btn:active {
+    transform: translateY(-1px);
+}
+
+.num-btn.clear {
+    grid-column: span 2;
+    background: rgba(255, 46, 99, 0.3);
+    border-color: var(--accent);
+}
+
+.num-btn.clear:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 8px 20px rgba(255, 46, 99, 0.5);
+}
+
+/* أزرار التحكم */
+.controls {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    max-width: 400px;
+}
+
+.control-btn {
+    flex: 1;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border: none;
+    border-radius: var(--border-radius);
+    padding: 14px 0;
+    color: white;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+}
+
+.control-btn::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+    transform: rotate(45deg);
+    transition: all 0.5s;
+}
+
+.control-btn:hover::after {
+    transform: rotate(45deg) translate(50%, 50%);
+}
+
+.control-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+.control-btn:active {
+    transform: translateY(-1px);
+}
+
+.control-btn.reset {
+    background: linear-gradient(135deg, #ff2e63, #ff6b6b);
+}
+
+.control-btn.mode {
+    background: linear-gradient(135deg, #00b894, #00cec9);
+}
+
+/* الشاشات */
+.screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10, 10, 30, 0.95);
+    z-index: 10;
+    text-align: center;
+    padding: 20px;
+    backdrop-filter: blur(10px);
+}
+
+.win-container {
+    background: linear-gradient(135deg, rgba(106, 17, 203, 0.9), rgba(37, 117, 252, 0.9));
+    border-radius: var(--border-radius);
+    padding: 35px;
+    max-width: 420px;
+    width: 90%;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+    border: var(--border-unified);
+    position: relative;
+    overflow: hidden;
+    animation: winContainerGlow 3s ease-in-out infinite;
+}
+
+@keyframes winContainerGlow {
+    0%, 100% {
+        border-color: #6a11cb;
+        box-shadow: 0 25px 50px rgba(106, 17, 203, 0.4);
+    }
+    50% {
+        border-color: #2575fc;
+        box-shadow: 0 25px 50px rgba(37, 117, 252, 0.4);
+    }
+}
+
+.win-container h2 {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    color: var(--light);
+    text-shadow: 0 0 15px var(--primary);
+    animation: textGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes textGlow {
+    from { text-shadow: 0 0 15px var(--primary); }
+    to { text-shadow: 0 0 25px var(--secondary), 0 0 35px var(--primary); }
+}
+
+.win-container p {
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.5;
+}
+
+.congrats {
+    font-size: 1.4rem;
+    color: var(--success);
+    margin: 15px 0;
+    text-shadow: 0 0 10px var(--success);
+    font-weight: bold;
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+.stats {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0;
+    background: rgba(255, 255, 255, 0.15);
+    padding: 15px;
+    border-radius: var(--border-radius);
+    border: var(--border-unified);
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 5px;
+}
+
+.stat-value {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: var(--light);
+}
+
+.hidden {
+    display: none;
+}
+
+.technique-info {
+    background: rgba(255, 255, 255, 0.15);
+    padding: 12px;
+    border-radius: var(--border-radius);
+    margin: 12px 0;
+    font-size: 0.95rem;
+    border: var(--border-unified);
+    backdrop-filter: blur(15px);
+    animation: techniqueGlow 4s ease-in-out infinite;
+}
+
+@keyframes techniqueGlow {
+    0%, 100% { border-color: var(--border-color-1); }
+    50% { border-color: var(--border-color-3); }
+}
+
+/* التكيف مع الشاشات الصغيرة */
+@media (max-width: 500px) {
+    h1 {
+        font-size: 2rem;
+    }
+    
+    .game-board {
+        max-width: 95vw;
+    }
+    
+    .cell {
+        font-size: 1.1rem;
+    }
+    
+    .number-pad, .controls {
+        max-width: 95vw;
+        gap: 8px;
+    }
+    
+    .win-container {
+        padding: 25px;
+    }
+    
+    .win-container h2 {
+        font-size: 2rem;
+    }
+    
+    .controls {
+        flex-direction: column;
+    }
+    
+    .num-btn {
+        padding: 12px 0;
+        font-size: 1.1rem;
+    }
+}
+
+/* تأثيرات الإكمال */
+.completed-cell {
+    animation: celebrate 0.6s ease;
+}
+
+@keyframes celebrate {
+    0% { 
+        transform: scale(1);
+        background: var(--dark);
+    }
+    50% { 
+        transform: scale(1.15);
+        background: var(--success);
+        box-shadow: 0 0 25px var(--success);
+    }
+    100% { 
+        transform: scale(1);
+        background: var(--dark);
+    }
+}
+
+/* وضع المرشحات */
+.candidate-mode .cell:not(.fixed) {
+    font-size: 0.7rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    padding: 3px;
+}
+
+.candidate-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    color: rgba(255, 255, 255, 0.6);
+    transition: all 0.2s ease;
+    border-radius: 2px;
+}
+
+.candidate-number.active {
+    color: var(--success);
+    font-weight: bold;
+    text-shadow: 0 0 8px var(--success);
+    background: rgba(0, 184, 148, 0.2);
+}
+
+.candidate-number:hover {
+    transform: scale(1.3);
+    background: rgba(255, 255, 255, 0.1);
+}
